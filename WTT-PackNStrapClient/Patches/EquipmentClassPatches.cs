@@ -1,64 +1,59 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 using EFT.InventoryLogic;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
+using Native = Il2CppSystem.Collections.Generic;
 
-namespace PackNStrap.Patches
+namespace PackNStrap.Patches;
+
+internal sealed class ConfigureArmbandSlotPatch(bool addToInventoryLists) : ModulePatch
 {
-    internal class ContainerSlotsPatch : ModulePatch
+    private static bool _addToInventoryLists;
+
+    protected override MethodBase GetTargetMethod()
     {
-        protected override MethodBase GetTargetMethod()
+        _addToInventoryLists = addToInventoryLists;
+        return AccessTools.Constructor(typeof(InventoryEquipment), [typeof(string), typeof(InventoryEquipmentTemplate)]);
+    }
+
+    [PatchPostfix]
+    public static void Postfix(InventoryEquipment __instance)
+    {
+        var armband = __instance.GetSlot(EquipmentSlot.ArmBand);
+        if (armband == null)
         {
-            return AccessTools.PropertyGetter(typeof(InventoryEquipment), "ContainerSlots");
+            return;
         }
 
-        [PatchPostfix]
-        public static void PatchPostfix(InventoryEquipment __instance, ref IReadOnlyList<Slot> __result)
-        {
-            List<Slot> newResult = __result.ToList();
-            var armbandSlot = __instance.GetSlot(EquipmentSlot.ArmBand);
-            newResult.Add(armbandSlot);
+        // EFT inlines some getters and shares others with unrelated methods.
+        // Set the storage for this equipment instance so native callers see the same slot.
+        armband._MergeContainerWithChildren_k__BackingField = EParentMergeType.InheritFromItem;
 
-            __result = newResult;
+        if (_addToInventoryLists)
+        {
+            __instance._containerSlots = AddArmbandSlot(__instance._containerSlots, armband);
+            __instance._paymentSlots = AddArmbandSlot(__instance._paymentSlots, armband);
+            __instance._grenadeThrowingSlots = AddArmbandSlot(__instance._grenadeThrowingSlots, armband);
         }
     }
 
-    internal class PaymentSlotsPatch : ModulePatch
+    private static Native.IReadOnlyList<Slot> AddArmbandSlot(Native.IReadOnlyList<Slot> slots, Slot armband)
     {
-        protected override MethodBase GetTargetMethod()
+        var result = new Native.List<Slot>();
+        if (slots != null)
         {
-            return AccessTools.PropertyGetter(typeof(InventoryEquipment), "PaymentSlots");
+            foreach (var slot in slots)
+            {
+                if (slot != null && slot.Pointer == armband.Pointer)
+                {
+                    return slots;
+                }
+
+                result.Add(slot!);
+            }
         }
 
-        [PatchPostfix]
-        public static void PatchPostfix(InventoryEquipment __instance, ref IReadOnlyList<Slot> __result)
-        {
-            List<Slot> newResult = __result.ToList();
-            newResult.Add(__instance.GetSlot(EquipmentSlot.ArmBand));
-            __result = newResult;
-        }
+        result.Add(armband);
+        return result;
     }
-
-
-    internal class GrenadeThrowingSlotsPatch : ModulePatch
-    {
-
-        protected override MethodBase GetTargetMethod()
-        {
-            return AccessTools.PropertyGetter(typeof(InventoryEquipment), "GrenadeThrowingSlots");
-        }
-
-        [PatchPostfix]
-
-        public static void PatchPostfix(InventoryEquipment __instance, ref IReadOnlyList<Slot> __result)
-        {
-            List<Slot> newResult = __result.ToList();
-            newResult.Add(__instance.GetSlot(EquipmentSlot.ArmBand));
-            __result = newResult;
-        }
-    }
-
 }

@@ -1,8 +1,9 @@
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using System.Reflection;
 using PackNStrap.Core.Items;
 using EFT.InventoryLogic;
+using Il2CppInterop.Runtime;
 
 namespace PackNStrap.Patches
 {
@@ -21,19 +22,17 @@ namespace PackNStrap.Patches
 
         private static void RegisterCustomTypes()
         {
-            if (!ItemSorter._itemSuccessors.Contains(typeof(CustomContainerItemClass)))
+            foreach (var type in new[]
+                     {
+                         Il2CppType.Of<CustomContainerItemClass>(),
+                         Il2CppType.Of<CustomSecureContainerClass>(),
+                         Il2CppType.Of<CustomBeltItemClass>()
+                     })
             {
-                ItemSorter._itemSuccessors.Add(typeof(CustomContainerItemClass));
-            }
-
-            if (!ItemSorter._itemSuccessors.Contains(typeof(CustomSecureContainerClass)))
-            {
-                ItemSorter._itemSuccessors.Add(typeof(CustomSecureContainerClass));
-            }
-
-            if (!ItemSorter._itemSuccessors.Contains(typeof(CustomBeltItemClass)))
-            {
-                ItemSorter._itemSuccessors.Add(typeof(CustomBeltItemClass));
+                if (!ItemSorter._itemSuccessors.Contains(type))
+                {
+                    ItemSorter._itemSuccessors.Add(type);
+                }
             }
         }
     }

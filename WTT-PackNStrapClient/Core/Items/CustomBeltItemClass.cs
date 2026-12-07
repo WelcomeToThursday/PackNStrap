@@ -1,41 +1,41 @@
-using EFT;
+using System;
 using EFT.InventoryLogic;
+using Il2CppInterop.Runtime.Injection;
 using PackNStrap.Core.Templates;
-using System.Collections.Generic;
 using WTTClientCommonLib.Attributes;
+using Native = Il2CppSystem.Collections.Generic;
+
 namespace PackNStrap.Core.Items;
 
 [CustomParent("6815465859b8c6ff13f94026", typeof(CustomBeltItemClass), typeof(CustomContainerTemplateClass))]
-public class CustomBeltItemClass : SearchableItem
+public class CustomBeltItemClass(IntPtr pointer) : SearchableItem(pointer)
 {
     public CustomBeltItemClass(string id, CustomContainerTemplateClass template)
-        : base(id, template)
+        : this(ClassInjector.DerivedConstructorPointer<CustomBeltItemClass>())
     {
-        if (!string.IsNullOrEmpty(template.LayoutName))
+        ClassInjector.DerivedConstructorBody(this);
+        ClassInjector.InvokeBaseConstructor(this, id, template);
+
+        if (!string.IsNullOrEmpty(template.GridLayoutName))
         {
             Components.Add(new GridLayoutComponent(this, template));
         }
-        Components.Add(Tag = new TagComponent(this));
+
+        Components.Add(new TagComponent(this));
     }
 
-    public override IEnumerable<EItemInfoButton> ItemInteractionButtons
+    public override Native.IEnumerable<EItemInfoButton> ItemInteractionButtons
     {
         get
         {
-            // Yield base buttons first
-            foreach (var button in base.ItemInteractionButtons)
+            var buttons = new Native.List<EItemInfoButton>(base.ItemInteractionButtons);
+            buttons.Add(EItemInfoButton.Tag);
+            if (!string.IsNullOrEmpty(GetItemComponent<TagComponent>()?.Name))
             {
-                yield return button;
+                buttons.Add(EItemInfoButton.ResetTag);
             }
 
-            // Add container-specific buttons
-            yield return EItemInfoButton.Tag;
-            if (!string.IsNullOrEmpty(Tag.Name))
-            {
-                yield return EItemInfoButton.ResetTag;
-            }
+            return buttons;
         }
     }
-    [ComponentAttribute]
-    public readonly TagComponent Tag;
 }

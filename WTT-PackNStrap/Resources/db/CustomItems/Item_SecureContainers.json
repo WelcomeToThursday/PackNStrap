@@ -99,9 +99,7 @@
       "ExaminedByDefault": true,
       "DiscardingBlock": false,
       "DiscardLimit": 0,
-      "ExtensionData": {
-        "LayoutName": "bellforgetoolcase"
-      }
+      "GridLayoutName": "bellforgetoolcase"
     },
     "locales": {
       "en": {
@@ -284,9 +282,7 @@
       "BackgroundColor": "violet",
       "DiscardingBlock": false,
       "DiscardLimit": 0,
-      "ExtensionData": {
-        "LayoutName": "infirmary"
-      }
+      "GridLayoutName": "infirmary"
     },
     "locales": {
       "en": {
@@ -692,9 +688,7 @@
       "ExaminedByDefault": true,
       "DiscardingBlock": false,
       "DiscardLimit": 0,
-      "ExtensionData": {
-        "LayoutName": "hexcase"
-      }
+      "GridLayoutName": "hexcase"
     },
     "locales": {
       "en": {
@@ -775,9 +769,7 @@
       "ExaminedByDefault": true,
       "DiscardingBlock": false,
       "DiscardLimit": 0,
-      "ExtensionData": {
-        "LayoutName": "medicsmall"
-      }
+      "GridLayoutName": "medicsmall"
     },
     "locales": {
       "en": {

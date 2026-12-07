@@ -2,7 +2,7 @@
 using EFT.InventoryLogic;
 using HarmonyLib;
 using PackNStrap.Helpers;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection; 
@@ -36,7 +36,7 @@ namespace PackNStrap.Patches
                 return;
             }
 
-            if (item is CompoundItem compoundItem && compoundItem.MissingVitalParts.Any())
+            if (item.TryCast<CompoundItem>() is { } compoundItem && compoundItem.MissingVitalParts.Any())
             {
                 __result = false;
                 return;
@@ -53,13 +53,13 @@ namespace PackNStrap.Patches
 
         private static bool IsValidItemForBinding(Item item)
         {
-            return item is Weapon
-                || item is ThrowWeap
-                || item is Meds
-                || item is Food
-                || item is Compass
-                || item is PortableRangeFinder
-                || item is RadioTransmitter
+            return item.TryCast<Weapon>() != null
+                || item.TryCast<ThrowWeap>() != null
+                || item.TryCast<Meds>() != null
+                || item.TryCast<Food>() != null
+                || item.TryCast<Compass>() != null
+                || item.TryCast<PortableRangeFinder>() != null
+                || item.TryCast<RadioTransmitter>() != null
                 || item.GetItemComponent<KnifeComponent>() != null
                 || Items.Contains(item.TemplateId);
         }

@@ -196,7 +196,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "citadel_gpub"
+      "GridLayoutName": "citadel_gpub"
     },
     "locales": {
       "en": {
@@ -406,7 +406,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "pointman"
+      "GridLayoutName": "pointman"
     },
     "locales": {
       "en": {
@@ -520,7 +520,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "orion"
+      "GridLayoutName": "orion"
     },
     "locales": {
       "en": {
@@ -754,7 +754,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "lh63"
+      "GridLayoutName": "lh63"
     },
     "locales": {
       "en": {
@@ -940,7 +940,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "rebel9"
+      "GridLayoutName": "rebel9"
     },
     "locales": {
       "en": {
@@ -1126,7 +1126,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "rebel9"
+      "GridLayoutName": "rebel9"
     },
     "locales": {
       "en": {
@@ -1312,7 +1312,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "assaulter"
+      "GridLayoutName": "assaulter"
     },
     "locales": {
       "en": {
@@ -1618,7 +1618,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "mrbgrenadier"
+      "GridLayoutName": "mrbgrenadier"
     },
     "locales": {
       "en": {
@@ -1972,7 +1972,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "vog"
+      "GridLayoutName": "vog"
     },
     "locales": {
       "en": {
@@ -2374,7 +2374,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "grenadier"
+      "GridLayoutName": "grenadier"
     },
     "locales": {
       "en": {
@@ -2584,7 +2584,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "assaultermedic"
+      "GridLayoutName": "assaultermedic"
     },
     "locales": {
       "en": {
@@ -2770,7 +2770,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "mrblmg"
+      "GridLayoutName": "mrblmg"
     },
     "locales": {
       "en": {
@@ -2956,7 +2956,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "competitionbelt"
+      "GridLayoutName": "competitionbelt"
     },
     "locales": {
       "en": {
@@ -3166,7 +3166,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "riflemanbison"
+      "GridLayoutName": "riflemanbison"
     },
     "locales": {
       "en": {
@@ -3379,7 +3379,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "belt_toolmaster"
+      "GridLayoutName": "belt_toolmaster"
     },
     "locales": {
       "en": {
@@ -3640,7 +3640,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-        "LayoutName": "apothecary"
+        "GridLayoutName": "apothecary"
     },
     "locales": {
       "en": {
@@ -3874,7 +3874,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "kodiak"
+      "GridLayoutName": "kodiak"
     },
     "locales": {
       "en": {
@@ -4108,7 +4108,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "tyr"
+      "GridLayoutName": "tyr"
     },
     "locales": {
       "en": {
@@ -4172,7 +4172,7 @@
       "Width": 2,
       "Height": 2,
       "Weight": 1.22,
-      "LayoutName": "tyr_gunfighter",
+      "GridLayoutName": "tyr_gunfighter",
       "Grids": [
         {
           "_id": "28351edbb3470f644fb2e441",
@@ -4656,7 +4656,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "breacher"
+      "GridLayoutName": "breacher"
     },
     "locales": {
       "en": {
@@ -4914,7 +4914,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "raider"
+      "GridLayoutName": "raider"
     },
     "locales": {
       "en": {
@@ -5126,7 +5126,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "LayoutName": "wireman"
+      "GridLayoutName": "wireman"
     },
     "locales": {
       "en": {
@@ -5190,7 +5190,7 @@
       "Width": 2,
       "Height": 2,
       "Weight": 1.54,
-      "LayoutName": "wartech_belt",
+      "GridLayoutName": "wartech_belt",
       "Grids": [
         {
           "_id": "f933ffd1893a64e0f5cea1e2",

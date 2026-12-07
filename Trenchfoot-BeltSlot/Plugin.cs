@@ -1,27 +1,26 @@
 ﻿using BeltSlot.Helpers;
 using BeltSlot.Patches;
 using BepInEx;
-using BepInEx.Bootstrap;
-using BepInEx.Logging;
+using BepInEx.Unity.IL2CPP;
 using Comfort.Common;
 using EFT;
 using EFT.InventoryLogic;
 using EFT.UI;
 using EFT.UI.Screens;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using PackNStrap.Core.Items;
 using System;
-using System.Linq;
-using System.Reflection;
+using SPTushonka.Reflection.Patching;
 using UnityEngine;
 
 namespace BeltSlot;
 
 [BepInPlugin(
-    PluginConstants.Guid,
-    PluginConstants.Name,
-    PluginConstants.Version)]
+    MyPluginInfo.PLUGIN_GUID,
+    MyPluginInfo.PLUGIN_NAME,
+    MyPluginInfo.PLUGIN_VERSION)]
 [BepInDependency("com.wtt.packnstrap")]
-public sealed class Plugin : BaseUnityPlugin
+public sealed class Plugin : BasePlugin
 {
     private static readonly EquipmentSlot[] SlotsAbovePockets =
     {
@@ -45,7 +44,6 @@ public sealed class Plugin : BaseUnityPlugin
 
     internal static Plugin Instance { get; private set; } = null!;
     internal static UI_Mappings UiMappings { get; private set; } = null!;
-    internal ManualLogSource Log { get; private set; } = null!;
 
     public bool EnableLogging { get; set; }
     public bool IconToggle { get; set; } = true;
@@ -57,18 +55,16 @@ public sealed class Plugin : BaseUnityPlugin
     public Slot? PlayerArmbandSlot { get; private set; }
     public Slot? LootArmbandSlot { get; private set; }
 
-    public InventoryEquipment InventoryEquipment;
-    public InventoryScreen InventoryScreen;
+    public InventoryEquipment? InventoryEquipment;
+    public InventoryScreen? InventoryScreen;
 
     private string? _playerArmbandItemId;
     private string? _lootArmbandItemId;
     private string? _scavTransferArmbandItemId;
 
-    private void Awake()
+    public override void Load()
     {
         Instance = this;
-        Log = Logger;
-
         Settings.Init(Config);
         UiMappings = new UI_Mappings();
         ConfigureEquipmentSlotOrder();
@@ -77,17 +73,29 @@ public sealed class Plugin : BaseUnityPlugin
 
     private void EnablePatches()
     {
-        new ContainersPanelPatch().Enable();
-        new ContainersPanelPatch2().Enable();
-        new ComplexStashPanelPatch().Enable();
-        new ComplexStashPanelPatch2().Enable();
-        new MainMenuShowOperationPatch().Enable();
-        new ItemUiContextPatch().Enable();
-        new EquipmentBuildsScreenPatch().Enable();
-        new InventoryEquipmentPatch().Enable();
-        new InventoryScreenPatch().Enable();
-        new ItemViewPatch().Enable();
-        new GetPrioritizedContainersPackNStrapPatch().Enable();
+        Enable(new ContainersPanelPatch());
+        Enable(new ContainersPanelPatch2());
+        Enable(new ComplexStashPanelPatch());
+        Enable(new ComplexStashPanelPatch2());
+        Enable(new InsuranceScreenPatch());
+        Enable(new PlayerEquipmentWindowPatch());
+        Enable(new EquipmentBuildsScreenPatch());
+        Enable(new InventoryEquipmentPatch());
+        Enable(new InventoryScreenPatch());
+        Enable(new ItemViewPatch());
+        Enable(new GetPrioritizedContainersPackNStrapPatch());
+    }
+
+    private void Enable(ModulePatch patch)
+    {
+        try
+        {
+            patch.Enable();
+        }
+        catch (Exception exception)
+        {
+            Log.LogError($"Failed to enable {patch.GetType().Name}: {exception}");
+        }
     }
 
     private void ConfigureEquipmentSlotOrder()
@@ -99,17 +107,7 @@ public sealed class Plugin : BaseUnityPlugin
             _ => SlotsAbovePockets
         };
 
-        var field = typeof(ContainersPanel).GetField(
-            "_slotNames",
-            BindingFlags.Static | BindingFlags.NonPublic);
-
-        if (field == null)
-        {
-            Log.LogError("Could not find ContainersPanel._slotNames. Belt slot ordering was not applied.");
-            return;
-        }
-
-        field.SetValue(null, slots);
+        ContainersPanel._slotNames = new Il2CppStructArray<EquipmentSlot>(slots);
     }
 
     public void UpdatePlayerArmBandSlot()
@@ -121,8 +119,8 @@ public sealed class Plugin : BaseUnityPlugin
 
         RefreshIfChanged(
             PlayerArmbandSlot,
-            UiMappings.armBandSlot,
-            UiMappings.beltSlot,
+            UiMappings.ArmBandSlot,
+            UiMappings.BeltSlot,
             ref _playerArmbandItemId);
     }
 
@@ -139,8 +137,8 @@ public sealed class Plugin : BaseUnityPlugin
 
         RefreshIfChanged(
             LootArmbandSlot,
-            UiMappings.lootArmBand,
-            UiMappings.lootBeltSlot,
+            UiMappings.LootArmBand,
+            UiMappings.LootBeltSlot,
             ref _lootArmbandItemId);
     }
 
@@ -151,7 +149,7 @@ public sealed class Plugin : BaseUnityPlugin
             return;
         }
 
-        var slot = UiMappings.getScavLootTransferUI_Mappings();
+        var slot = UiMappings.GetScavLootTransferSlot();
         if (slot == null)
         {
             IsScav = true;
@@ -160,8 +158,8 @@ public sealed class Plugin : BaseUnityPlugin
 
         RefreshIfChanged(
             slot,
-            UiMappings.scavArmBandSlot,
-            UiMappings.scavBeltSlot,
+            UiMappings.ScavArmBandSlot,
+            UiMappings.ScavBeltSlot,
             ref _scavTransferArmbandItemId);
     }
 
@@ -172,7 +170,7 @@ public sealed class Plugin : BaseUnityPlugin
             return;
         }
 
-        var slot = UiMappings.getInventoryContainer_Mappings();
+        var slot = UiMappings.GetInventorySlot();
         if (slot == null)
         {
             IsScav = true;
@@ -180,7 +178,7 @@ public sealed class Plugin : BaseUnityPlugin
         }
 
         PlayerArmbandSlot = slot;
-        RefreshAndTrack(slot, UiMappings.armBandSlot, UiMappings.beltSlot, ref _playerArmbandItemId);
+        RefreshAndTrack(slot, UiMappings.ArmBandSlot, UiMappings.BeltSlot, ref _playerArmbandItemId);
     }
 
     public void SetLootArmbandSlotOnOpen()
@@ -190,7 +188,7 @@ public sealed class Plugin : BaseUnityPlugin
             return;
         }
 
-        var slot = UiMappings.getComplexLootUI_Mappings();
+        var slot = UiMappings.GetComplexLootSlot();
         if (slot == null)
         {
             ComplexStashPanelLoaded = false;
@@ -198,43 +196,43 @@ public sealed class Plugin : BaseUnityPlugin
         }
 
         LootArmbandSlot = slot;
-        RefreshAndTrack(slot, UiMappings.lootArmBand, UiMappings.lootBeltSlot, ref _lootArmbandItemId);
+        RefreshAndTrack(slot, UiMappings.LootArmBand, UiMappings.LootBeltSlot, ref _lootArmbandItemId);
     }
 
     public void SetInsuranceArmbandSlot()
     {
         RefreshStaticScreen(
-            UiMappings.getInsuranceScreen_Mappings(),
-            UiMappings.insuranceArmBand,
-            UiMappings.insuranceBelt);
+            UiMappings.GetInsuranceScreenSlot(),
+            UiMappings.InsuranceArmBand,
+            UiMappings.InsuranceBelt);
     }
 
     public void SetBuildsArmbandSlot()
     {
         RefreshStaticScreen(
-            UiMappings.getBuildPanel_Mappings(),
-            UiMappings.buildArmbandSlot,
-            UiMappings.buildBeltSlot);
+            UiMappings.GetBuildPanelSlot(),
+            UiMappings.BuildArmbandSlot,
+            UiMappings.BuildBeltSlot);
     }
 
-    public void SetDeployArmbandSlot()
+    public void SetDeployArmbandSlot(PlayerEquipmentWindow window)
     {
         if (IsScav)
         {
             return;
         }
 
-        var slot = UiMappings.getDeployPanel_Mappings();
+        var slot = UiMappings.GetDeployPanelSlot(window);
         if (slot == null)
         {
             IsScav = true;
             return;
         }
 
-        RefreshStaticScreen(slot, UiMappings.deployArmbandSlot, UiMappings.deployBeltSlot);
+        RefreshStaticScreen(slot, UiMappings.DeployArmbandSlot, UiMappings.DeployBeltSlot);
     }
 
-    private void RefreshStaticScreen(Slot? slot, GameObject armbandUi, GameObject beltUi)
+    private void RefreshStaticScreen(Slot? slot, GameObject? armbandUi, GameObject? beltUi)
     {
         if (!TryGetContainedItem(slot, out _))
         {
@@ -246,8 +244,8 @@ public sealed class Plugin : BaseUnityPlugin
 
     private void RefreshAndTrack(
         Slot slot,
-        GameObject armbandUi,
-        GameObject beltUi,
+        GameObject? armbandUi,
+        GameObject? beltUi,
         ref string? trackedItemId)
     {
         if (!TryGetContainedItem(slot, out var item))
@@ -263,8 +261,8 @@ public sealed class Plugin : BaseUnityPlugin
 
     private void RefreshIfChanged(
         Slot slot,
-        GameObject armbandUi,
-        GameObject beltUi,
+        GameObject? armbandUi,
+        GameObject? beltUi,
         ref string? trackedItemId)
     {
         if (!TryGetContainedItem(slot, out var item))
@@ -291,10 +289,10 @@ public sealed class Plugin : BaseUnityPlugin
         DebugLog($"Armband item changed: {item.Id}; IsContainer={item.IsContainer}");
     }
 
-    private void RefreshBeltSlot(Slot slot, GameObject targetArmband, GameObject targetBelt)
+    private void RefreshBeltSlot(Slot slot, GameObject? targetArmband, GameObject? targetBelt)
     {
         var item = slot.ContainedItem;
-        var isBelt = item != null && (item.IsContainer || item is CustomBeltItemClass);
+        var isBelt = item != null && (item.IsContainer || item.TryCast<CustomBeltItemClass>() != null);
 
         // true = empty/hidden-item visual
         // false = full/shown-item visual
@@ -302,20 +300,20 @@ public sealed class Plugin : BaseUnityPlugin
         if (isBelt)
         {
             // Container in armband slot: display it as the belt.
-            UiMappings.toggleArmBandSlotFull(showEmptyState: true, targetArmband);
-            UiMappings.toggleBeltSlotFull(showEmptyState: false, targetBelt);
+            UI_Mappings.ToggleArmbandVisuals(empty: true, targetArmband);
+            UI_Mappings.ToggleBeltVisuals(empty: false, targetBelt);
             return;
         }
 
         // Normal non-container armband: display it as the armband.
-        UiMappings.toggleArmBandSlotFull(showEmptyState: false, targetArmband);
-        UiMappings.toggleBeltSlotFull(showEmptyState: true, targetBelt);
+        UI_Mappings.ToggleArmbandVisuals(empty: false, targetArmband);
+        UI_Mappings.ToggleBeltVisuals(empty: true, targetBelt);
     }
-    private void RefreshEmptySlot(GameObject targetArmband, GameObject targetBelt)
+    private void RefreshEmptySlot(GameObject? targetArmband, GameObject? targetBelt)
     {
         // No item in either representation.
-        UiMappings.toggleArmBandSlotFull(showEmptyState: true, targetArmband);
-        UiMappings.toggleBeltSlotFull(showEmptyState: true, targetBelt);
+        UI_Mappings.ToggleArmbandVisuals(empty: true, targetArmband);
+        UI_Mappings.ToggleBeltVisuals(empty: true, targetBelt);
     }
     private bool IsGameReady()
     {
@@ -347,7 +345,7 @@ public sealed class Plugin : BaseUnityPlugin
     {
         item = null!;
 
-        if (slot == null || slot.Items.IsNullOrEmpty() || slot.ContainedItem == null)
+        if (slot?.ContainedItem == null)
         {
             return false;
         }

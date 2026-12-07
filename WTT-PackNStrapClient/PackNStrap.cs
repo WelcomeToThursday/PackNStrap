@@ -1,126 +1,78 @@
 #if !UNITY_EDITOR
 using BepInEx;
-using BepInEx.Bootstrap;
-using Comfort.Common;
-using EFT;
+using BepInEx.Unity.IL2CPP;
 using EFT.InventoryLogic;
-using EFT.UI;
-using PackNStrap.Helpers;
+using Il2CppInterop.Runtime.Injection;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using PackNStrap.Core.Items;
+using PackNStrap.Core.Templates;
 using PackNStrap.Patches;
-using SPT.Reflection.Utils;
-using System;
-using System.IO;
-using System.Reflection;
-using WTTClientCommonLib.Services;
+using SPTushonka.Reflection.Patching;
 
+namespace PackNStrap;
 
-namespace PackNStrap
+[BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
+[BepInDependency("com.sptushonka.core")]
+[BepInDependency("com.wtt.commonlib", "4.0.0")]
+[BepInDependency("com.cj.useFromAnywhere", BepInDependency.DependencyFlags.SoftDependency)]
+internal sealed class PackNStrap : BasePlugin
 {
-    [BepInPlugin(
-    PluginConstants.Guid,
-    PluginConstants.Name,
-    PluginConstants.Version)]
+    internal static readonly EquipmentSlot[] BindableSlots =
+    [
+        EquipmentSlot.FirstPrimaryWeapon,
+        EquipmentSlot.SecondPrimaryWeapon,
+        EquipmentSlot.Holster,
+        EquipmentSlot.Scabbard,
+        EquipmentSlot.Pockets,
+        EquipmentSlot.TacticalVest,
+        EquipmentSlot.ArmBand
+    ];
 
-    internal class PackNStrap : BaseUnityPlugin
+    public override void Load()
     {
-        public static PackNStrap Instance;
-        private static GameWorld _gameWorld;
-        public static Player Player;
-        public static string PlayerNickname;
-        private static GameUI _gameUI;
-        private static Profile _playerProfile;
-        public static IEftSession BackEndSession;
-        public static readonly string PluginPath = Path.Combine(Environment.CurrentDirectory, "BepInEx", "plugins");
+        ClassInjector.RegisterTypeInIl2Cpp<CustomContainerTemplateClass>();
+        ClassInjector.RegisterTypeInIl2Cpp<CustomContainerItemClass>();
+        ClassInjector.RegisterTypeInIl2Cpp<CustomSecureContainerClass>();
+        ClassInjector.RegisterTypeInIl2Cpp<CustomBeltItemClass>();
 
+        var useFromAnywhereInstalled = IL2CPPChainloader.Instance.Plugins.ContainsKey("com.cj.useFromAnywhere");
+        Enable(new RegisterCustomItemTypesPatch());
+        Enable(new GetPrioritizedGridsForUnloadedObjectPatch());
+        Enable(new ConfigureArmbandSlotPatch(addToInventoryLists: !useFromAnywhereInstalled));
+        Enable(new UnloadWeaponPatch());
+        Enable(new UnloadWeaponPatch.PrioritizeMagDumpPouchesPatch());
+        Enable(new FindSlotForPickupPatch());
 
-        #region Proper Armband Slots Info
-        public FieldInfo FastAccessSlots { get; set; }
+        if (useFromAnywhereInstalled)
+        {
+            return;
+        }
 
-        private static readonly EquipmentSlot[] NewFastAccessSlots =
-        [
-            EquipmentSlot.Pockets,
-            EquipmentSlot.TacticalVest,
-            EquipmentSlot.ArmBand
-        ];
-        public FieldInfo BindAvailableSlots { get; set; }
-
-        public static readonly EquipmentSlot[] NewBindAvailableSlots =
-        [
-            EquipmentSlot.FirstPrimaryWeapon,
-            EquipmentSlot.SecondPrimaryWeapon,
-            EquipmentSlot.Holster,
-            EquipmentSlot.Scabbard,
-            EquipmentSlot.Pockets,
-            EquipmentSlot.TacticalVest,
-            EquipmentSlot.ArmBand
-        ];
-
-
-        private FieldInfo _traderServicesEligibleSlots;
-
-        private static readonly EquipmentSlot[] NewTraderServicesEligibleSlots =
+        Inventory.FastAccessSlots = new Il2CppStructArray<EquipmentSlot>([EquipmentSlot.Pockets, EquipmentSlot.TacticalVest, EquipmentSlot.ArmBand]);
+        Inventory.BindAvailableSlotsExtended = BindableSlots;
+        InventoryEquipment.TraderServicesEligibleSlots = new Il2CppStructArray<EquipmentSlot>(
         [
             EquipmentSlot.Backpack,
             EquipmentSlot.TacticalVest,
             EquipmentSlot.Pockets,
             EquipmentSlot.SecuredContainer,
             EquipmentSlot.ArmBand
-        ];
+        ]);
 
+        Enable(new IsAtBindablePlacePatch());
+        Enable(new IsAtReachablePlacePatch());
+        Enable(new GetThrowablePriorityGrenadesListPatch());
+    }
 
-        #endregion
-
-
-
-
-        internal void Awake()
+    private void Enable(ModulePatch patch)
+    {
+        try
         {
-            Instance = this;
-
-
-
-
-            new GetPrioritizedGridsForUnloadedObjectPatch().Enable();
-            new MergeContainerWithChildrenPatch().Enable();
-            new UnloadWeaponPatch().Enable();
-            new FindSlotForPickupPatch().Enable();
-            new RegisterCustomItemTypesPatch().Enable();
-
-            var useItemsInstalled = Chainloader.PluginInfos.ContainsKey("com.cj.useFromAnywhere");
-
-            if (!useItemsInstalled)
-            {
-
-                #region Proper Belt Fast Access
-                FastAccessSlots = FastAccessSlots ?? typeof(Inventory).GetField("FastAccessSlots");
-                FastAccessSlots?.SetValue(FastAccessSlots, NewFastAccessSlots);
-
-                BindAvailableSlots = BindAvailableSlots ?? typeof(Inventory).GetField("BindAvailableSlotsExtended");
-                BindAvailableSlots?.SetValue(BindAvailableSlots, NewBindAvailableSlots);
-
-                _traderServicesEligibleSlots = _traderServicesEligibleSlots ?? typeof(InventoryEquipment).GetField("TraderServicesEligibleSlots");
-                _traderServicesEligibleSlots?.SetValue(_traderServicesEligibleSlots, NewTraderServicesEligibleSlots);
-                #endregion
-                new ContainerSlotsPatch().Enable();
-                new PaymentSlotsPatch().Enable();
-                new GrenadeThrowingSlotsPatch().Enable();
-                new IsAtBindablePlacePatch().Enable();
-                new IsAtReachablePlacePatch().Enable();
-                new GetThrowablePriorityGrenadesListPatch().Enable();
-            }
+            patch.Enable();
         }
-
-        internal void Update()
+        catch (System.Exception exception)
         {
-            if (Singleton<GameWorld>.Instantiated && (_gameWorld == null || _gameUI == null || Player == null))
-            {
-                _gameWorld = Singleton<GameWorld>.Instance;
-                _gameUI = MonoBehaviourSingleton<GameUI>.Instance;
-                Player = Singleton<GameWorld>.Instance.MainPlayer;
-                _playerProfile = PatchConstants.BackEndSession.Profile;
-                PlayerNickname = _playerProfile.Nickname;
-                BackEndSession = PatchConstants.BackEndSession;
-            }
+            Log.LogError($"Failed to enable {patch.GetType().Name}: {exception}");
         }
     }
 }

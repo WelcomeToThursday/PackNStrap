@@ -1,105 +1,63 @@
-﻿using EFT.InventoryLogic;
+﻿using System.Reflection;
+using EFT.InventoryLogic;
 using HarmonyLib;
 using PackNStrap.Core.Items;
-using SPT.Reflection.Patching;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
+using SPTushonka.Reflection.Patching;
+using Native = Il2CppSystem.Collections.Generic;
 
-namespace BeltSlot.Patches
+namespace BeltSlot.Patches;
+
+public class GetPrioritizedContainersPackNStrapPatch : ModulePatch
 {
-    // Creates the prioritized destination list used by loot/inventory actions.
-    public class GetPrioritizedContainersPackNStrapPatch : ModulePatch
+    protected override MethodBase GetTargetMethod() =>
+        AccessTools.Method(typeof(InventoryEquipmentExtension), nameof(InventoryEquipmentExtension.GetPrioritizedContainersForLoot));
+
+    [PatchPrefix]
+    public static bool Prefix(InventoryEquipment equipment, Item item, ref Native.IEnumerable<IContainer> __result)
     {
-        protected override MethodBase GetTargetMethod()
+        var vest = equipment.GetSlot(EquipmentSlot.TacticalVest)?.ContainedItem?.TryCast<Vest>();
+        var backpack = equipment.GetSlot(EquipmentSlot.Backpack)?.ContainedItem?.TryCast<Backpack>();
+        var pockets = equipment.GetSlot(EquipmentSlot.Pockets)?.ContainedItem?.TryCast<Pockets>();
+        var secureContainer = equipment.GetSlot(EquipmentSlot.SecuredContainer)?.ContainedItem?.TryCast<CompoundItem>();
+        var armband = equipment.GetSlot(EquipmentSlot.ArmBand)?.ContainedItem;
+        CompoundItem? belt = armband?.TryCast<CustomBeltItemClass>();
+        belt ??= armband?.TryCast<Vest>();
+
+        var containers = new Native.List<IContainer>();
+        if (item.TryCast<Ammo>() != null || item.TryCast<Magazine>() != null)
         {
-            return AccessTools.Method(
-                typeof(InventoryEquipmentExtension),
-                nameof(InventoryEquipmentExtension.GetPrioritizedContainersForLoot));
+            AddContainers(containers, vest, belt, pockets, backpack, secureContainer);
+        }
+        else if (item.TryCast<Money>() != null)
+        {
+            AddContainers(containers, secureContainer, backpack, vest, belt, pockets);
+        }
+        else if (item.TryCast<ThrowWeap>() != null)
+        {
+            AddContainers(containers, pockets, vest, belt, backpack, secureContainer);
+        }
+        else
+        {
+            AddContainers(containers, backpack, vest, belt, pockets, secureContainer);
         }
 
-        [PatchPrefix]
-        public static bool Prefix(
-            InventoryEquipment equipment,
-            Item item,
-            ref IEnumerable<IContainer> __result)
+        __result = containers;
+        return false;
+    }
+
+    private static void AddContainers(Native.List<IContainer> containers, params CompoundItem?[] equipment)
+    {
+        foreach (var item in equipment)
         {
-            IEnumerable<IContainer> vestContainers =
-                (equipment.GetSlot(EquipmentSlot.TacticalVest)?.ContainedItem as Vest)
-                ?.Containers
-                ?? Enumerable.Empty<IContainer>();
-
-            IEnumerable<IContainer> backpackContainers =
-                (equipment.GetSlot(EquipmentSlot.Backpack)?.ContainedItem as Backpack)
-                ?.Containers
-                ?? Enumerable.Empty<IContainer>();
-
-            IEnumerable<IContainer> pocketContainers =
-                (equipment.GetSlot(EquipmentSlot.Pockets)?.ContainedItem as Pockets)
-                ?.Containers
-                ?? Enumerable.Empty<IContainer>();
-
-            IEnumerable<IContainer> secureContainerContainers =
-                (equipment.GetSlot(EquipmentSlot.SecuredContainer)?.ContainedItem as MobContainer)
-                ?.Containers
-                ?? Enumerable.Empty<IContainer>();
-
-            Slot armBandSlot = equipment.GetSlot(EquipmentSlot.ArmBand);
-
-            IEnumerable<IContainer> customBeltContainers =
-                (armBandSlot?.ContainedItem as CustomBeltItemClass)
-                ?.Containers
-                ?? Enumerable.Empty<IContainer>();
-
-            IEnumerable<IContainer> tacticalBeltContainers =
-                (armBandSlot?.ContainedItem as Vest)
-                ?.Containers
-                ?? Enumerable.Empty<IContainer>();
-
-            if (item is Ammo or Magazine)
+            if (item?.Containers == null)
             {
-                __result = vestContainers
-                    .Concat(customBeltContainers)
-                    .Concat(tacticalBeltContainers)
-                    .Concat(pocketContainers)
-                    .Concat(backpackContainers)
-                    .Concat(secureContainerContainers);
-
-                return false;
+                continue;
             }
 
-            if (item is Money)
+            foreach (var container in item.Containers)
             {
-                __result = secureContainerContainers
-                    .Concat(backpackContainers)
-                    .Concat(vestContainers)
-                    .Concat(customBeltContainers)
-                    .Concat(tacticalBeltContainers)
-                    .Concat(pocketContainers);
-
-                return false;
+                containers.Add(container);
             }
-
-            if (item is ThrowWeap)
-            {
-                __result = pocketContainers
-                    .Concat(vestContainers)
-                    .Concat(customBeltContainers)
-                    .Concat(tacticalBeltContainers)
-                    .Concat(backpackContainers)
-                    .Concat(secureContainerContainers);
-
-                return false;
-            }
-
-            __result = backpackContainers
-                .Concat(vestContainers)
-                .Concat(customBeltContainers)
-                .Concat(tacticalBeltContainers)
-                .Concat(pocketContainers)
-                .Concat(secureContainerContainers);
-
-            return false;
         }
     }
 }

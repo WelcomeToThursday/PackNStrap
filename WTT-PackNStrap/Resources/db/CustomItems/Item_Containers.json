@@ -243,9 +243,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "ExtensionData": {
-        "LayoutName": "toolbag"
-      }
+      "GridLayoutName": "toolbag"
     },
     "locales": {
       "en": {
@@ -365,9 +363,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "ExtensionData": {
-        "LayoutName": "docket"
-      }
+      "GridLayoutName": "docket"
     },
     "locales": {
       "en": {
@@ -933,9 +929,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "ExtensionData": {
-        "LayoutName": "keyring"
-      }
+      "GridLayoutName": "keyring"
     },
     "locales": {
       "en": {
@@ -1358,9 +1352,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "ExtensionData": {
-        "LayoutName": "foodcart"
-      }
+      "GridLayoutName": "foodcart"
     },
     "locales": {
       "en": {
@@ -1466,9 +1458,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "ExtensionData": {
-        "LayoutName": "violin"
-      }
+      "GridLayoutName": "violin"
     },
     "locales": {
       "en": {
@@ -1722,9 +1712,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "ExtensionData": {
-        "LayoutName": "modcase"
-      }
+      "GridLayoutName": "modcase"
     },
     "locales": {
       "en": {
@@ -1924,9 +1912,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "ExtensionData": {
-        "LayoutName": "suitcase"
-      }
+      "GridLayoutName": "suitcase"
     },
     "locales": {
       "en": {
@@ -2196,9 +2182,7 @@
           "_proto": "55d329c24bdc2d892f8b4567"
         }
       ],
-      "ExtensionData": {
-        "LayoutName": "bigsafe"
-      }
+      "GridLayoutName": "bigsafe"
     },
     "locales": {
       "en": {

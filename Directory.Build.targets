@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup Condition="'$(PackNStrapClientPlugin)' == 'true'">
+    <StagedPluginDir>$(PackNStrapStagingRoot)/BepInEx/plugins/WTT-PackNStrap</StagedPluginDir>
+    <InstalledPluginDir>$(BepInExClientRoot)/plugins/WTT-PackNStrap</InstalledPluginDir>
+  </PropertyGroup>
+
+  <Target Name="StagePackNStrapClientPlugin" AfterTargets="Build" Condition="'$(PackNStrapClientPlugin)' == 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(StagedPluginDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(InstalledPluginDir)" SkipUnchangedFiles="true"
+          Condition="'$(DeployToSpt)' == 'true'" />
+  </Target>
+</Project>

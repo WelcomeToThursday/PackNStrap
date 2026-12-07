@@ -2,7 +2,7 @@ using System.Reflection;
 using EFT.InventoryLogic;
 using HarmonyLib;
 using PackNStrap.Core.Items;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace PackNStrap.Patches
 {
@@ -23,15 +23,15 @@ namespace PackNStrap.Patches
             InventoryEquipment equipment,
             Item item)
         {
-            if (__result != null || !(item is CustomBeltItemClass))
+            if (__result != null || item?.TryCast<CustomBeltItemClass>() == null)
             {
                 return;
             }
 
-            foreach (var slot in InventoryExtension.equipmentSlot_8) // ArmBand slots
+            foreach (var slot in InventoryExtension._armBandSlots)
             {
                 var equipmentSlot = equipment.GetSlot(slot);
-                if (equipmentSlot.Deleted || !equipmentSlot.CheckCompatibility(item))
+                if (equipmentSlot == null || equipmentSlot.Deleted || !equipmentSlot.CheckCompatibility(item))
                 {
                     continue;
                 }

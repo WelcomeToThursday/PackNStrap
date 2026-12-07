@@ -1,25 +1,21 @@
-﻿using Comfort.Common;
-using EFT;
+﻿using EFT;
+using EFT.HealthSystem;
 using EFT.InventoryLogic;
+using EFT.Quests;
 using EFT.UI;
 using EFT.UI.DragAndDrop;
-using EFT.UI.Screens;
+using EFT.UI.Matchmaker;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using System.Reflection;
 
 namespace BeltSlot.Patches
 {
     public class ContainersPanelPatch : ModulePatch
     {
-        private static FieldInfo? defaultSlotTemplate;
-
         protected override MethodBase GetTargetMethod()
         {
-            defaultSlotTemplate = AccessTools.Field(typeof(ContainersPanel), "_defaultSlotTemplate");
             return AccessTools.Method(typeof(ContainersPanel), nameof(ContainersPanel.InstantiateSlotView));
         }
 
@@ -35,7 +31,7 @@ namespace BeltSlot.Patches
 
                 if (slotName == EquipmentSlot.ArmBand)
                 {
-                    SlotView template = defaultSlotTemplate.GetValue(__instance) as SlotView;
+                    SlotView template = __instance._defaultSlotTemplate;
                     if (template != null)
                     {
                         __result = UnityEngine.Object.Instantiate<SlotView>(template);
@@ -77,18 +73,19 @@ namespace BeltSlot.Patches
         }
     }
 
-    public class MainMenuShowOperationPatch : ModulePatch
+    public class InsuranceScreenPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(MainMenuShowOperation), nameof(MainMenuShowOperation.method_48));
+            return AccessTools.Method(typeof(MatchmakerInsuranceScreen), nameof(MatchmakerInsuranceScreen.Show),
+                [typeof(QuestController), typeof(IHealthController), typeof(InventoryController), typeof(IEftSession)]);
         }
         [PatchPostfix]
         static void Postfix()
         {
             if (Plugin.Instance.EnableLogging)
             {
-                Plugin.Instance.Log.LogInfo($"[Belt Slots] MainMenuShowOperationPatch.Postfix called");
+                Plugin.Instance.Log.LogInfo("[Belt Slots] InsuranceScreenPatch.Postfix called");
             }
             Plugin.Instance.SetInsuranceArmbandSlot();
         }

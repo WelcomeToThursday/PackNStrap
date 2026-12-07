@@ -12,7 +12,7 @@ namespace BeltSlot.Helpers
     {
         private const string BeltLocationSettings = "A. Belt Location";
 
-        public static ConfigEntry<BeltSlotLocationOption> BeltSlotLocation { get; set; }
+        public static ConfigEntry<BeltSlotLocationOption> BeltSlotLocation { get; private set; } = null!;
 
         public static void Init(ConfigFile Config)
         {

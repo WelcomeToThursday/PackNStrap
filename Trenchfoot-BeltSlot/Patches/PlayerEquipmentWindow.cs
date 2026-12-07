@@ -1,27 +1,22 @@
-﻿using EFT.UI;
-using HarmonyLib;
-using SPT.Reflection.Patching;
 using System.Reflection;
+using EFT;
+using EFT.UI;
+using EFT.UI.Insurance;
+using HarmonyLib;
+using SPTushonka.Reflection.Patching;
 
-namespace BeltSlot.Patches
+namespace BeltSlot.Patches;
+
+internal sealed class PlayerEquipmentWindowPatch : ModulePatch
 {
-    // Create the submenu options (inventory screen)
-    public class ItemUiContextPatch : ModulePatch
-    {
-        protected override MethodBase GetTargetMethod()
-        {
-            return AccessTools.Method(typeof(ItemUiContext), nameof(ItemUiContext.ShowPlayerEquipmentWindow));
-        }
+    protected override MethodBase GetTargetMethod() =>
+        AccessTools.DeclaredMethod(typeof(PlayerEquipmentWindow), nameof(PlayerEquipmentWindow.Show),
+            [typeof(GroupPlayer), typeof(Profile), typeof(InsuranceCompany)]);
 
-        [PatchPostfix]
-        public static void Postfix(ItemUiContext __instance)
-        {
-            if(Plugin.Instance.EnableLogging)
-            {
-                Plugin.Instance.Log.LogInfo($"[Belt Slots] PlayerEquipmentWindowPatch.Postfix called");
-            }
-            Plugin.Instance.IsScav = false;
-            Plugin.Instance.SetDeployArmbandSlot();
-        }
+    [PatchPostfix]
+    private static void Postfix(PlayerEquipmentWindow __instance)
+    {
+        Plugin.Instance.IsScav = false;
+        Plugin.Instance.SetDeployArmbandSlot(__instance);
     }
 }

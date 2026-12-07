@@ -1,0 +1,19 @@
+<Project>
+  <PropertyGroup>
+    <PackNStrapVersion>3.0.1</PackNStrapVersion>
+    <SptushonkaVersion>5.0.0-pre.202612011746</SptushonkaVersion>
+    <SptGameRoot Condition="'$(SptGameRoot)' == '' And '$(SptRoot)' != ''">$(SptRoot)</SptGameRoot>
+    <SptGameRoot Condition="'$(SptGameRoot)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../..'))</SptGameRoot>
+    <SptRoot Condition="'$(SptRoot)' == ''">$(SptGameRoot)</SptRoot>
+    <BepInExClientRoot Condition="'$(BepInExClientRoot)' == ''">$(SptGameRoot)/BepInEx</BepInExClientRoot>
+    <PackNStrapStagingRoot Condition="'$(PackNStrapStagingRoot)' == ''">$(MSBuildThisFileDirectory)Build</PackNStrapStagingRoot>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'WTT-PackNStrapClient' Or '$(MSBuildProjectName)' == 'Trenchfoot-BeltSlot'">
+    <UseInstalledClientReferences Condition="'$(UseInstalledClientReferences)' == '' And '$(DeployToSpt)' == 'true'">true</UseInstalledClientReferences>
+    <UseInstalledClientReferences Condition="'$(UseInstalledClientReferences)' == ''">false</UseInstalledClientReferences>
+
+    <!-- An installed-reference restore must leave Rider's NuGet project.assets.json intact. -->
+    <ArtifactsPath Condition="'$(UseInstalledClientReferences)' == 'true' And '$(ArtifactsPath)' == ''">$(MSBuildThisFileDirectory)Build/installed-client</ArtifactsPath>
+  </PropertyGroup>
+</Project>

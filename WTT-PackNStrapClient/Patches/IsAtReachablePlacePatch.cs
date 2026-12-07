@@ -1,7 +1,7 @@
 ﻿using EFT.InventoryLogic;
 using HarmonyLib;
 using PackNStrap.Helpers;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using System.Reflection;
 
 namespace PackNStrap.Patches

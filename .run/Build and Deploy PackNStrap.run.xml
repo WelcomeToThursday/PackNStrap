@@ -1,0 +1,12 @@
+<component name="ProjectRunConfigurationManager">
+    <configuration default="false" name="Build and Deploy PackNStrap" type="RunNativeExe" factoryName="Native Executable">
+        <option name="EXE_PATH" value="C:/Program Files/dotnet/dotnet.exe" />
+        <option
+            name="PROGRAM_PARAMETERS"
+            value="build WTT-PackNStrap.sln -c Debug -p:DeployToSpt=true --artifacts-path Build/rider-deploy -p:PackNStrapStagingRoot=&quot;$PROJECT_DIR$/Build/rider-deploy/stage&quot;"
+        />
+        <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+        <option name="PASS_PARENT_ENVS" value="1" />
+        <method v="2" />
+    </configuration>
+</component>

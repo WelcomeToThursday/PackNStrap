@@ -1,45 +1,39 @@
-﻿using EFT.InventoryLogic;
+﻿using System.Reflection;
+using EFT.InventoryLogic;
 using HarmonyLib;
-using SPT.Reflection.Patching;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
+using PackNStrap.Helpers;
+using SPTushonka.Reflection.Patching;
+using Native = Il2CppSystem.Collections.Generic;
 
 namespace PackNStrap.Patches;
 
 internal class GetThrowablePriorityGrenadesListPatch : ModulePatch
 {
-    protected override MethodBase GetTargetMethod()
-    {
-        return AccessTools.Method(
-            typeof(InventoryExtension),
-            nameof(InventoryExtension.GetThrowablePriorityGrenadesList)
-        );
-    }
+    protected override MethodBase GetTargetMethod() =>
+        AccessTools.Method(typeof(InventoryExtension), nameof(InventoryExtension.GetThrowablePriorityGrenadesList));
 
     [PatchPostfix]
-    public static void Postfix(
-        InventoryController inventoryController,
-        ref List<ThrowWeap> __result)
+    public static void Postfix(InventoryController inventoryController, Native.List<ThrowWeap> __result)
     {
-        if (inventoryController?.Inventory?.Equipment == null || __result == null)
-            return;
-
-        if (inventoryController.Inventory.Equipment
-                .GetSlot(EquipmentSlot.ArmBand)
-                .ContainedItem is not CompoundItem armBand)
+        var belt = inventoryController?.Inventory?.Equipment?.GetSlot(EquipmentSlot.ArmBand)?.ContainedItem?.TryCast<CompoundItem>();
+        if (belt == null || __result == null)
         {
             return;
         }
 
-        var containers = new List<CompoundItem> { armBand };
+        var addedGrenade = false;
+        foreach (var item in Common.GetTopLevelItems(belt))
+        {
+            if (item.TryCast<ThrowWeap>() is { } grenade && inventoryController!.Examined(grenade) && !__result.Contains(grenade))
+            {
+                __result.Add(grenade);
+                addedGrenade = true;
+            }
+        }
 
-        var armBandGrenades = containers
-            .GetTopLevelItems()
-            .OfType<ThrowWeap>()
-            .Where(inventoryController.Examined);
-
-        __result.AddRange(armBandGrenades);
-        __result.Sort(InventoryExtension.CG_Class2411.CG_Class2411.method_3);
+        if (addedGrenade)
+        {
+            __result.Sort(InventoryExtension.__c.__9._GetThrowablePriorityGrenadesList_b__29_0);
+        }
     }
 }

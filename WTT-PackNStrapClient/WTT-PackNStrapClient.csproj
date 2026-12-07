@@ -1,121 +1,35 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
-	<PropertyGroup>
-		<AssemblyName>$(PluginName)</AssemblyName>
-		<Description>WTT PackNStrap</Description>
-		<Version>2.1.1</Version>
-		<PluginGuid>com.wtt.packnstrap</PluginGuid>
-		<PluginName>WTT-PackNStrap</PluginName>
-		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-		<LangVersion>latest</LangVersion>
-		<Configurations>Debug;Release;UNITY_EDITOR</Configurations>
-		<RootNamespace>PackNStrap</RootNamespace>
-		<AssemblyVersion>$(Version)</AssemblyVersion>
-		<FileVersion>$(Version)</FileVersion>
-		<Authors>GrooveypenguinX</Authors>
-		<Platforms>AnyCPU</Platforms>
-		<TargetFramework>netstandard2.1</TargetFramework>
-		<Nullable>enable</Nullable>
-	</PropertyGroup>
-
-	<Target Name="GeneratePluginConstants" BeforeTargets="CoreCompile">
-		<ItemGroup>
-			<PluginSource Include="namespace $(RootNamespace)%3B" />
-			<PluginSource Include="internal static class PluginConstants" />
-			<PluginSource Include="{" />
-			<PluginSource Include="    public const string Guid = &quot;$(PluginGuid)&quot;%3B" />
-			<PluginSource Include="    public const string Name = &quot;$(PluginName)&quot;%3B" />
-			<PluginSource Include="    public const string Version = &quot;$(Version)&quot;%3B" />
-			<PluginSource Include="}" />
-		</ItemGroup>
-
-		<WriteLinesToFile File="$(IntermediateOutputPath)PluginConstants.g.cs" Lines="@(PluginSource)" Overwrite="true" />
-
-		<ItemGroup>
-			<Compile Include="$(IntermediateOutputPath)PluginConstants.g.cs" />
-		</ItemGroup>
-	</Target>
-	
-	
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
-    <DefineConstants>$(DefineConstants);CHEATMODE</DefineConstants>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <Description>WTT PackNStrap</Description>
+    <Version>$(PackNStrapVersion)</Version>
+    <PluginGuid>com.wtt.packnstrap</PluginGuid>
+    <PluginName>WTT-PackNStrap</PluginName>
+    <AssemblyName>$(PluginName)</AssemblyName>
+    <RootNamespace>PackNStrap</RootNamespace>
+    <Authors>GrooveypenguinX</Authors>
+    <Configurations>Debug;Release;UNITY_EDITOR</Configurations>
+    <PackNStrapClientPlugin>true</PackNStrapClientPlugin>
+    <CommonLibClientProject Condition="'$(CommonLibClientProject)' == '' And Exists('$(MSBuildProjectDirectory)/../../WTT-CommonLib/WTT-ClientCommonLib/WTT-ClientCommonLib.csproj')">$(MSBuildProjectDirectory)/../../WTT-CommonLib/WTT-ClientCommonLib/WTT-ClientCommonLib.csproj</CommonLibClientProject>
+    <CommonLibClientDll Condition="'$(CommonLibClientDll)' == ''">$(BepInExClientRoot)/plugins/WTT-ClientCommonLib/WTT-ClientCommonLib.dll</CommonLibClientDll>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
-    <DefineConstants>$(DefineConstants);CHEATMODE</DefineConstants>
-  </PropertyGroup>
-
-  <ItemGroup>
-    <Compile Remove="build\**" />
-    <Compile Remove="Interfaces\**" />
-    <EmbeddedResource Remove="build\**" />
-    <EmbeddedResource Remove="Interfaces\**" />
-    <None Remove="build\**" />
-    <None Remove="Interfaces\**" />
+  <ItemGroup Condition="'$(UseInstalledClientReferences)' != 'true' And '$(CommonLibClientProject)' != ''">
+    <ProjectReference Include="$(CommonLibClientProject)" Private="false" />
   </ItemGroup>
 
-	<ItemGroup>
-		<Reference Include="0Harmony">
-		  <HintPath>..\..\..\BepInEx\core\0Harmony.dll</HintPath>
-		</Reference>
-		<Reference Include="Assembly-CSharp">
-		  <HintPath>..\..\..\EscapeFromTarkov_Data\Managed\Assembly-CSharp.dll</HintPath>
-		</Reference>
-		<Reference Include="BepInEx">
-		  <HintPath>..\..\..\BepInEx\core\BepInEx.dll</HintPath>
-		</Reference>
-		<Reference Include="Comfort">
-		  <HintPath>..\..\..\EscapeFromTarkov_Data\Managed\Comfort.dll</HintPath>
-		</Reference>
-		<Reference Include="ItemComponent.Types">
-		  <HintPath>..\..\..\EscapeFromTarkov_Data\Managed\ItemComponent.Types.dll</HintPath>
-		</Reference>
-		<Reference Include="ItemTemplate.Types">
-		  <HintPath>..\..\..\EscapeFromTarkov_Data\Managed\ItemTemplate.Types.dll</HintPath>
-		</Reference>
-		<Reference Include="Newtonsoft.Json">
-		  <HintPath>..\..\..\EscapeFromTarkov_Data\Managed\Newtonsoft.Json.dll</HintPath>
-		</Reference>
-		<Reference Include="Sirenix.Serialization">
-		  <HintPath>..\..\..\EscapeFromTarkov_Data\Managed\Sirenix.Serialization.dll</HintPath>
-		</Reference>
-		<Reference Include="spt-reflection">
-		  <HintPath>..\..\..\BepInEx\plugins\spt\spt-reflection.dll</HintPath>
-		</Reference>
-		<Reference Include="UnityEngine">
-		  <HintPath>..\..\..\EscapeFromTarkov_Data\Managed\UnityEngine.dll</HintPath>
-		</Reference>
-		<Reference Include="UnityEngine.AnimationModule">
-		  <HintPath>..\..\..\EscapeFromTarkov_Data\Managed\UnityEngine.AnimationModule.dll</HintPath>
-		</Reference>
-		<Reference Include="UnityEngine.AssetBundleModule">
-		  <HintPath>..\..\..\EscapeFromTarkov_Data\Managed\UnityEngine.AssetBundleModule.dll</HintPath>
-		</Reference>
-		<Reference Include="UnityEngine.CoreModule">
-		  <HintPath>..\..\..\EscapeFromTarkov_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
-		</Reference>
-		<Reference Include="WTT-ClientCommonLib">
-		  <HintPath>..\..\WTT-CommonLib\Build\BepInEx\plugins\WTT-ClientCommonLib\WTT-ClientCommonLib.dll</HintPath>
-		</Reference>
-	</ItemGroup>
+  <ItemGroup Condition="'$(UseInstalledClientReferences)' == 'true' Or ('$(CommonLibClientProject)' == '' And Exists('$(CommonLibClientDll)'))">
+    <Reference Include="WTT-ClientCommonLib" HintPath="$(CommonLibClientDll)" Private="false" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<Compile Update="Properties\Settings.Designer.cs">
-			<DesignTimeSharedInput>True</DesignTimeSharedInput>
-			<AutoGen>True</AutoGen>
-			<DependentUpon>Settings.settings</DependentUpon>
-		</Compile>
-	</ItemGroup>
+  <ItemGroup Condition="'$(UseInstalledClientReferences)' != 'true' And '$(CommonLibClientProject)' == '' And !Exists('$(CommonLibClientDll)')">
+    <PackageReference Include="WTT-ClientCommonLib" Version="4.0.0" IncludeAssets="compile" PrivateAssets="all" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<None Update="Properties\Settings.settings">
-			<Generator>SettingsSingleFileGenerator</Generator>
-			<LastGenOutput>Settings.Designer.cs</LastGenOutput>
-		</None>
-	</ItemGroup>
+  <Target Name="CheckInstalledCommonLib" BeforeTargets="ResolveAssemblyReferences" Condition="'$(UseInstalledClientReferences)' == 'true'">
+    <Error Condition="!Exists('$(CommonLibClientDll)')" Text="Install WTT-ClientCommonLib 4.0.0 or set CommonLibClientDll to its assembly path." />
+  </Target>
 
-	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
-	  <Exec Command="@echo off&#xA;setlocal enabledelayedexpansion&#xA;&#xA;REM Set variables&#xA;set MODNAME=$(TargetName)&#xA;set DLLPATH=$(TargetDir)$(TargetName).dll&#xA;set OUTDIR=..\..\..\BepInEx\plugins\%MODNAME%&#xA;set BUILDOUTDIR=..\Build\BepInEx\plugins\%MODNAME%&#xA;&#xA;REM Create output directories if they don't exist&#xA;if not exist &quot;%OUTDIR%&quot; mkdir &quot;%OUTDIR%&quot;&#xA;if not exist &quot;%BUILDOUTDIR%&quot; mkdir &quot;%BUILDOUTDIR%&quot;&#xA;&#xA;REM Copy the DLL to BepInEx plugins directory&#xA;copy /Y &quot;%DLLPATH%&quot; &quot;%OUTDIR%\&quot; &gt;nul 2&gt;&amp;1&#xA;echo [PostBuild] Copied %MODNAME%.dll to %OUTDIR%&#xA;&#xA;REM Copy the DLL to Build/BepInEx plugins directory&#xA;copy /Y &quot;%DLLPATH%&quot; &quot;%BUILDOUTDIR%\&quot; &gt;nul 2&gt;&amp;1&#xA;echo [PostBuild] Copied %MODNAME%.dll to %BUILDOUTDIR%&#xA;&#xA;echo [PostBuild] BepInEx build output: %OUTDIR% and %BUILDOUTDIR%&#xA;endlocal&#xA;" />
-	</Target>
-
+  <Import Project="SptClient.targets" />
 </Project>
