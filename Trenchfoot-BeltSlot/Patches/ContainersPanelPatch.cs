@@ -10,6 +10,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using UnityEngine;
 
 namespace BeltSlot.Patches
 {
@@ -132,6 +133,8 @@ namespace BeltSlot.Patches
 
     public class ItemViewPatch : ModulePatch
     {
+        private static int _lastRefreshFrame = -1;
+
         protected override MethodBase GetTargetMethod()
         {
             return AccessTools.Method(typeof(ItemView), nameof(ItemView.Update));
@@ -139,6 +142,13 @@ namespace BeltSlot.Patches
         [PatchPostfix]
         static void Postfix(ItemView __instance)
         {
+            int frame = Time.frameCount;
+            if (frame == _lastRefreshFrame)
+            {
+                return;
+            }
+            _lastRefreshFrame = frame;
+
             if (Plugin.Instance.EnableLogging)
             {
                 Plugin.Instance.Log.LogInfo($"[Belt Slots] ItemViewPatch.Postfix called");

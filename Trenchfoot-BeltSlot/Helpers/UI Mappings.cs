@@ -214,6 +214,11 @@ namespace BeltSlot.Helpers
 
         public void toggleBeltSlotFull(bool showEmptyState, GameObject target)
         {
+            if (target == null)
+            {
+                return;
+            }
+
             GameObject _slotPanel = target.transform.GetChild(1).gameObject; // Slot panel of the belt slot
             if(_slotPanel.transform.childCount >5)
             {
@@ -233,6 +238,11 @@ namespace BeltSlot.Helpers
 
         public void toggleArmBandSlotFull(bool showEmptyState, GameObject target)
         {
+            if (target == null)
+            {
+                return;
+            }
+
             GameObject _slotPanel = target.transform.GetChild(1).gameObject; // Slot panel of the armband slot
             if (target.transform.childCount > 8)
             {
