@@ -119,6 +119,12 @@ public sealed class Plugin : BaseUnityPlugin
             return;
         }
 
+        if (UiMappings.beltSlot == null || UiMappings.armBandSlot == null)
+        {
+            PlayerArmbandSlot = null;
+            return;
+        }
+
         RefreshIfChanged(
             PlayerArmbandSlot,
             UiMappings.armBandSlot,
@@ -134,6 +140,12 @@ public sealed class Plugin : BaseUnityPlugin
             || !IsInventoryScreenOpen()
             || LootArmbandSlot == null)
         {
+            return;
+        }
+
+        if (UiMappings.lootBeltSlot == null || UiMappings.lootArmBand == null)
+        {
+            LootArmbandSlot = null;
             return;
         }
 
